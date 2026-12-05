@@ -236,9 +236,11 @@ code{background:var(--line);padding:1px 5px;border-radius:4px}table{border-colla
 """
 
 
-def page(title: str, body: str) -> web.Response:
+def page(title: str, body: str, refresh: int = 0) -> web.Response:
+    meta = f"<meta http-equiv=refresh content={refresh}>" if refresh else ""
     return web.Response(content_type="text/html", text=(
-        f"<!doctype html><html lang=de><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+        f"<!doctype html><html lang=de><meta charset=utf-8>{meta}"
+        f"<meta name=viewport content='width=device-width,initial-scale=1'>"
         f"<title>{html.escape(title)}</title><style>{CSS}</style>"
         f"<header><h1>WLAN-Heatmap</h1><a href='/'>Fahrten</a><a href='/einstellungen'>Access-Point-Namen</a></header>"
         f"<main>{body}</main></html>"))
@@ -269,9 +271,11 @@ async def index(request: web.Request) -> web.Response:
                      f"{' <span class=mut>' + at + '</span>' if at else ''}</span>")
     parts.append("</div><div class=grid>")
     shown = 0
+    busy = False
     for s in all_sessions():
+        busy |= s["running"] or (s["complete"] and not info(s))
         m = info(s)
-        if s["complete"] and m.get("points", 0) < MIN_POINTS:
+        if m and m.get("points", 0) < MIN_POINTS:
             continue
         shown += 1
         name = devices.get(s["duid"], s["duid"])
@@ -304,7 +308,7 @@ async def index(request: web.Request) -> web.Response:
     if not shown:
         parts.append("<p class=mut>Noch keine Fahrten. Einfach den Roboter wie gewohnt putzen lassen – "
                      "jede Fahrt wird automatisch mitgemessen.</p>")
-    return page("WLAN-Heatmap", "".join(parts))
+    return page("WLAN-Heatmap", "".join(parts), refresh=30 if busy else 0)
 
 
 def find_session(sid: str):

@@ -43,6 +43,17 @@ Danach im Browser `http://SERVER:8090` öffnen – auch auf dem Handy.
 - Alle Daten und die Roborock-Anmeldung liegen in `./data`. Update:
   `git pull && docker compose up -d --build`.
 
+Ohne `docker compose` (Meldung `unknown shorthand flag: 'd'`) geht es auch mit reinem Docker:
+
+```bash
+docker build -t roborock-wifi-heatmap .
+docker run -d --name roborock-wifi-heatmap --restart unless-stopped -p 8090:8090 \
+  -v "$PWD/data:/data" -e TZ=Europe/Berlin roborock-wifi-heatmap
+```
+
+Update dann mit `git pull && docker build -t roborock-wifi-heatmap . && docker rm -f roborock-wifi-heatmap`
+und danach wieder dem `docker run`-Befehl von oben. Die Daten in `./data` bleiben erhalten.
+
 Die Weboberfläche hat **keine Anmeldung** – nur im Heimnetz betreiben, nicht ins Internet freigeben.
 
 ## Einzelmessung ohne Docker
