@@ -6,3 +6,4 @@ run_*/
 *.log
 ap_names.json
 *.png
+data/

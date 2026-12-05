@@ -1,0 +1,7 @@
+.git
+venv
+data
+messungen
+__pycache__
+*.png
+*.log

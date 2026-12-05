@@ -1,0 +1,11 @@
+services:
+  roborock-wifi-heatmap:
+    build: .
+    container_name: roborock-wifi-heatmap
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Europe/Berlin
