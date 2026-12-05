@@ -1,0 +1,5 @@
+python-roborock[cli]==7.38.0
+matplotlib
+numpy
+pillow
+scipy
